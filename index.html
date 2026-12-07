@@ -88,7 +88,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 @media(max-width:520px){.cust{grid-template-columns:minmax(0,1fr)}}
 </style>
 <main class="wrap">
-  <div class="steps"><span><b>1.</b> Enter your details</span><span><b>2.</b> Tap + on items you need</span><span><b>3.</b> Send on WhatsApp</span></div>
+  <div class="steps"><span><b>1.</b> Enter your details</span><span><b>2.</b> Tap + on items you need</span><span><b>3.</b> Tap <b>Save PDF</b> and send the PDF to us on WhatsApp: <b>84381 58247</b></span></div>
   <section class="cust" aria-label="Customer details">
     <label>Name *<input id="cn" autocomplete="name" placeholder="Your name"></label>
     <label>Mobile *<input id="cm" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></label>
@@ -140,7 +140,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:3px solid var(--gold);box-shadow:0 -6px 20px rgba(0,0,0,.15)}
 .bar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding-block:10px calc(10px + env(safe-area-inset-bottom))}
 @media(max-width:600px){.bar .wrap{grid-template-columns:minmax(0,1fr)}.btns{justify-content:stretch}.btns .wa,.btns .pdf{flex:1;justify-content:center;padding:0 10px}}
-.pdf{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;border:0;border-radius:12px;height:48px;padding:0 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.pdf{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:170px;font-size:17px!important;background:var(--wa);color:#fff;border:0;border-radius:12px;height:48px;padding:0 14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
 .pdf[disabled]{opacity:.6;cursor:wait}
 .pdf[hidden]{display:none}
 @media(max-width:420px){.wa .lg{display:none}.clr{padding:0 8px}}
@@ -159,10 +159,7 @@ input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px soli
   </div>
   <div class="btns">
     <button class="clr" id="clr" type="button">Clear</button>
-    <button class="pdf" id="pdf" type="button" hidden>⬇ PDF</button>
-    <!-- <a class="wa" id="wa" href="https://wa.me/918438158247" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
-      <span><span class="lg">Send on </span>WhatsApp</span></a> -->
+    <button class="pdf" id="pdf" type="button">⬇ Save PDF</button>
   </div>
 </div></div>
 
@@ -215,9 +212,6 @@ function calc(){const sel=items.filter(x=>x.q>0),g=sel.reduce((s,x)=>s+x.q*x.p,0
 function totals(){
   const {sel,g,d,a,dl,net}=calc();
   $("cnt").textContent=`${sel.length} item${sel.length===1?"":"s"}`;$("gross").textContent="₹"+inr(g);$("disc").textContent="₹"+inr(d);$("del").textContent="₹"+inr(dl);$("net").textContent=inr(net);
-  const lines=sel.map(x=>`${x.id}. ${x.nm} — ${x.q} box × ₹${op(x)} (MRP ₹${x.p}) = ₹${fmt2(Math.round(x.q*x.p*55)/100)}`);
-  const msg=`*KK CRACKERS – ORDER*\n\nName: ${$("cn").value.trim()}\nMobile: ${$("cm").value.trim()}\nAddress: ${$("ca").value.trim()}\n\n${lines.join("\n")}\n\nItems: ${sel.length}\nTotal MRP: ₹${inr(g)}\nDiscount 45%: -₹${inr(d)}\nAfter discount: ₹${inr(a)}\nDelivery (₹100 per ₹1,000): +₹${inr(dl)}\n*Net Amount: ₹${inr(net)}*`;
-  $("wa").href=`https://wa.me/${SHOP_WA}?text=${encodeURIComponent(msg)}`;
   save();
 }
 items.forEach(paint);totals();
@@ -230,11 +224,6 @@ $("q").addEventListener("input",()=>{const t=$("q").value.trim().toLowerCase();l
   rows.forEach(r=>{const it=items[r.dataset.id-1];const ok=!t||it.nm.toLowerCase().includes(t)||it.cat.toLowerCase().includes(t);r.hidden=!ok;if(ok)any++});
   document.querySelectorAll(".cat").forEach(s=>s.hidden=!s.querySelector(".it:not([hidden])"));$("none").hidden=!!any});
 
-$("wa").addEventListener("click",e=>{
-  const miss=[];if(!$("cn").value.trim())miss.push("name");if(!/^\d{10}$/.test($("cm").value.replace(/\D/g,"").slice(-10))||$("cm").value.replace(/\D/g,"").length<10)miss.push("10-digit mobile");if(!$("ca").value.trim())miss.push("address");
-  if(!items.some(x=>x.q>0))miss.push("at least one item");
-  if(miss.length){e.preventDefault();$("err").textContent="Please add: "+miss.join(", ")+".";window.scrollTo({top:0,behavior:"smooth"});}
-});
 
 let armed=false;
 $("clr").addEventListener("click",()=>{if(!armed){armed=true;$("clr").textContent="Sure?";setTimeout(()=>{armed=false;$("clr").textContent="Clear"},2500);return}
@@ -286,19 +275,20 @@ function bill(){
 }
 let dlns=null;
 const standalone=!(window.claude&&claude.use);
-if(standalone){if(window.jspdf)$("pdf").hidden=false}
-else(async()=>{try{dlns=await claude.use("downloads");if(dlns&&window.jspdf)$("pdf").hidden=false}catch(e){}})();
+if(!standalone)(async()=>{try{dlns=await claude.use("downloads")}catch(e){}})();
+function needPdfLib(){return new Promise((ok,no)=>{if(window.jspdf)return ok();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";sc.onload=()=>ok();sc.onerror=()=>no();document.head.appendChild(sc)})}
 $("pdf").addEventListener("click",async()=>{
   const miss=[];if(!$("cn").value.trim())miss.push("name");if($("cm").value.replace(/\D/g,"").length<10)miss.push("10-digit mobile");if(!$("ca").value.trim())miss.push("address");if(!items.some(x=>x.q>0))miss.push("at least one item");
   if(miss.length){$("err").textContent="Please add: "+miss.join(", ")+".";window.scrollTo({top:0,behavior:"smooth"});return}
   const b=$("pdf");b.disabled=true;b.textContent="Making…";
   try{
     try{await document.fonts.ready}catch(e){}
+    await needPdfLib();
     const doc=new jspdf.jsPDF({unit:"pt",format:"a4"});bill().forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",0,0,595.28,841.89)});
     const nm=($("cn").value.trim().replace(/[^A-Za-z0-9 ]/g,"").trim()||"Customer").slice(0,30);
-    const fn=`KK Crackers Order - ${nm}.pdf`;if(standalone)doc.save(fn);else await dlns.save({filename:fn,data:doc.output("blob")});
-  }catch(e){$("err").textContent="Could not save the PDF. Please use Send on WhatsApp instead.";}
-  b.disabled=false;b.textContent="⬇ PDF";
+    const fn=`KK Crackers Order - ${nm}.pdf`;if(standalone||!dlns)doc.save(fn);else await dlns.save({filename:fn,data:doc.output("blob")});
+  }catch(e){$("err").textContent="Could not make the PDF. Please check your internet and try again, or take a screenshot and send it to 84381 58247 on WhatsApp.";window.scrollTo({top:0,behavior:"smooth"});}
+  b.disabled=false;b.textContent="⬇ Save PDF";
 });
 }
 </script>
